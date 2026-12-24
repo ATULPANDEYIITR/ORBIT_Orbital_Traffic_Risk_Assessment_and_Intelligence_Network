@@ -1,9 +1,6 @@
-"""
-ORBIT_Orbital_Traffic_Risk_Assessment_and_Intelligence_Network
-"""
+"""Repository-root launcher; equivalent to python -m orbit."""
 
-def main():
-    print("Project initialized successfully.")
+from orbit.cli import main
 
 
 if __name__ == "__main__":

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="ORBIT orbital conjunction risk assessment and intelligence dashboard. Synthetic demonstration data only.">
+  <title>ORBIT | Orbital Traffic Intelligence</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="/" aria-label="ORBIT home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-34 20 20)"/><circle class="brand-dot" cx="31" cy="10" r="3"/></svg></span>
+        <span><strong>ORBIT</strong><small>SPACE INTELLIGENCE</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#overview" aria-current="page"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#conjunctions"><span class="nav-icon">⌁</span> Conjunctions</a>
+        <a class="nav-link" href="#risk-lab"><span class="nav-icon">◎</span> Risk laboratory</a>
+        <a class="nav-link" href="#methodology"><span class="nav-icon">▤</span> Methodology</a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-status"><span class="status-pulse"></span><span>LOCAL SYSTEM</span><strong id="system-status">Connecting</strong></div>
+      <div class="sidebar-foot">ORBIT / RELEASE 1.0.0<br><span>Decision support prototype</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">MISSION CONTROL <span>/</span> <strong id="current-section">OVERVIEW</strong></div>
+        <div class="topbar-right"><span class="utc-clock" id="utc-clock">--:--:-- UTC</span><span class="avatar">OP</span></div>
+      </header>
+
+      <section class="page" id="overview">
+        <div class="hero-row">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> ORBITAL ENVIRONMENT MONITOR</div><h1>Traffic intelligence<span class="accent">.</span></h1><p class="hero-copy">A focused view of conjunction activity, orbital objects and interpretable risk signals.</p></div>
+          <div class="demo-stamp"><span class="stamp-dot"></span> SYNTHETIC DATASET <small>NOT A LIVE FEED</small></div>
+        </div>
+
+        <div class="notice" role="note"><span class="notice-icon">i</span><div><strong>Demonstration environment</strong><p>All catalog entries and conjunction events are synthetic. Do not use these estimates for collision-avoidance or operational decisions.</p></div><button class="notice-dismiss" id="dismiss-notice" aria-label="Dismiss notice">×</button></div>
+
+        <div class="section-heading"><div><h2>Operational snapshot</h2><p>Key indicators from the local demonstration catalog</p></div><span class="refresh-label"><span class="status-pulse"></span> LOCAL CATALOG</span></div>
+        <div class="kpi-grid" id="kpi-grid" aria-live="polite">
+          <article class="kpi-card"><div class="kpi-top"><span>CONJUNCTION EVENTS</span><span class="kpi-icon">⌁</span></div><strong class="kpi-value" id="kpi-events">—</strong><small>In current catalog</small></article>
+          <article class="kpi-card"><div class="kpi-top"><span>HIGH / CRITICAL</span><span class="kpi-icon alert-icon">!</span></div><strong class="kpi-value" id="kpi-alerts">—</strong><small>Require closer review</small></article>
+          <article class="kpi-card"><div class="kpi-top"><span>OBJECTS MONITORED</span><span class="kpi-icon">◇</span></div><strong class="kpi-value" id="kpi-objects">—</strong><small>Illustrative catalog</small></article>
+          <article class="kpi-card"><div class="kpi-top"><span>MEAN RISK INDEX</span><span class="kpi-icon">∿</span></div><strong class="kpi-value" id="kpi-average">—</strong><small>Heuristic score / 100</small></article>
+        </div>
+
+        <section class="panel events-panel" id="conjunctions">
+          <div class="panel-heading"><div><div class="eyebrow">EVENT REGISTER</div><h2>Conjunction watchlist</h2><p>Sorted by heuristic risk score, highest first</p></div><div class="panel-actions"><span class="record-count" id="record-count">0 EVENTS</span><button class="ghost-button" id="export-csv">↓ <span>Export CSV</span></button></div></div>
+          <div class="table-tools"><label class="search-box"><span aria-hidden="true">⌕</span><input id="event-search" type="search" placeholder="Search event or object ID" autocomplete="off" aria-label="Search events"></label><label class="select-wrap"><span class="sr-only">Filter by risk</span><select id="risk-filter"><option value="">All risk levels</option><option value="CRITICAL">Critical</option><option value="HIGH">High</option><option value="MODERATE">Moderate</option><option value="LOW">Low</option></select></label></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">EVENT ID</th><th scope="col">OBJECT PAIR</th><th scope="col">MISS DISTANCE</th><th scope="col">COLLISION PROB.</th><th scope="col">TCA IN</th><th scope="col">RISK INDEX</th><th scope="col">CLASS</th></tr></thead><tbody id="event-rows"><tr><td colspan="7" class="empty-state">Loading demonstration catalog…</td></tr></tbody></table></div>
+          <div class="table-footer"><span id="table-summary">Awaiting catalog</span><span>Values are illustrative, not operational telemetry.</span></div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="panel next-panel"><div class="panel-heading compact"><div><div class="eyebrow">NEXT SCHEDULED EVENT</div><h2>Closest time to approach</h2></div><span class="mini-icon">◷</span></div><div class="next-event" id="next-event"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></section>
+          <section class="panel distribution-panel"><div class="panel-heading compact"><div><div class="eyebrow">RISK DISTRIBUTION</div><h2>Current event mix</h2></div><span class="mini-icon">▥</span></div><div class="distribution" id="risk-distribution"><div class="empty-state">Awaiting catalog</div></div></section>
+        </div>
+      </section>
+
+      <section class="page risk-page" id="risk-lab">
+        <div class="section-heading risk-heading"><div><div class="eyebrow">SCENARIO ANALYSIS</div><h2>Risk laboratory</h2><p>Explore how selected conjunction parameters influence the ORBIT heuristic.</p></div><span class="model-pill">MODEL / HEURISTIC-V1</span></div>
+        <div class="risk-layout">
+          <form class="panel calculator" id="risk-form">
+            <div class="panel-heading compact"><div><h3>Input parameters</h3><p>Enter a hypothetical conjunction case</p></div></div>
+            <div class="field-grid"><label class="field"><span>Probability of collision (Pc)</span><input name="probability_of_collision" type="number" min="0" max="1" step="any" value="0.00004" required><small>Decimal probability between 0 and 1</small></label><label class="field"><span>Miss distance (km)</span><input name="miss_distance_km" type="number" min="0" max="100000" step="any" value="1.2" required><small>Nominal closest-approach distance</small></label><label class="field"><span>Relative velocity (km/s)</span><input name="relative_velocity_km_s" type="number" min="0" max="100" step="any" value="12.5" required><small>Retained as context by model v1</small></label><label class="field"><span>Time to TCA (hours)</span><input name="time_to_tca_hours" type="number" min="0" max="8760" step="any" value="6" required><small>Time to time of closest approach</small></label></div>
+            <button class="primary-button" type="submit">Calculate risk index <span>↗</span></button><p class="form-error" id="form-error" role="alert"></p>
+          </form>
+          <section class="panel result-panel" aria-live="polite"><div class="panel-heading compact"><div><div class="eyebrow">ASSESSMENT OUTPUT</div><h3>Scenario result</h3></div><span class="result-indicator" id="result-indicator"></span></div><div id="risk-result" class="risk-result"><div class="result-placeholder"><span class="placeholder-target">◎</span><strong>Awaiting scenario</strong><p>Submit the input parameters to calculate a heuristic risk index.</p></div></div></section>
+        </div>
+      </section>
+
+      <section class="page methodology-page" id="methodology">
+        <div class="section-heading"><div><div class="eyebrow">TRANSPARENCY & LIMITATIONS</div><h2>Methodology notes</h2><p>Understand what the current prototype does, and where it must not be used.</p></div></div>
+        <div class="method-grid"><article class="panel method-card"><span class="method-number">01</span><h3>Probability contribution</h3><strong>60% of score</strong><p>Collision probability is transformed logarithmically on a bounded scale to make small probabilities easier to compare in the demonstration interface.</p></article><article class="panel method-card"><span class="method-number">02</span><h3>Geometry contribution</h3><strong>25% of score</strong><p>Smaller nominal miss distances receive a larger proximity contribution. This is a display heuristic, not a substitute for covariance-aware analysis.</p></article><article class="panel method-card"><span class="method-number">03</span><h3>Time contribution</h3><strong>15% of score</strong><p>Events approaching within 72 hours receive a larger urgency contribution. The time window is a configurable prototype assumption.</p></article></div>
+        <div class="notice warning-notice"><span class="notice-icon">!</span><div><strong>Not a validated conjunction assessment system</strong><p>The heuristic is not calibrated against flight data, does not propagate orbital states or covariance, and does not estimate collision probability. Real operations require authoritative, time-tagged ephemerides, covariance, screening logic, domain validation and qualified review.</p></div></div>
+      </section>
+
+      <dialog class="event-dialog" id="event-dialog" aria-labelledby="event-dialog-title">
+        <div class="dialog-head"><div><div class="eyebrow">EVENT INTELLIGENCE</div><h2 id="event-dialog-title">Conjunction detail</h2></div><button class="dialog-close" id="close-event-dialog" aria-label="Close event details">×</button></div>
+        <div id="event-detail" class="event-detail"></div>
+      </dialog>
+
+      <footer class="footer"><span>ORBIT · ORBITAL TRAFFIC RISK ASSESSMENT & INTELLIGENCE NETWORK</span><span>LOCAL PROTOTYPE <i></i> <span id="footer-version">v1.0.0</span></span></footer>
+    </main>
+  </div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
