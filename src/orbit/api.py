@@ -13,7 +13,13 @@ from orbit import __version__
 from orbit.analytics import build_analytics
 from orbit.catalog import CATALOG_GENERATED_AT, DEMO_EVENTS, OBJECTS
 from orbit.middleware import RequestContextMiddleware, RequestSizeLimitMiddleware
-from orbit.models import DataQuality, RiskAssessment, RiskAssessmentInput, RiskLevel, SummaryResponse
+from orbit.models import (
+    DataQuality,
+    RiskAssessment,
+    RiskAssessmentInput,
+    RiskLevel,
+    SummaryResponse,
+)
 from orbit.orbital import estimate_circular_orbit
 from orbit.scoring import calculate_risk
 from orbit.service import get_event, get_object, list_events, summary
