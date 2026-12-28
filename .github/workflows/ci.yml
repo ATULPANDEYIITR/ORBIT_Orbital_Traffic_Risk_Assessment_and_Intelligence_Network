@@ -38,6 +38,8 @@ jobs:
         run: python -m pytest --cov=orbit --cov-report=term-missing --cov-report=xml
       - name: Bytecode compilation
         run: python -m compileall -q src main.py
+      - name: Validate browser JavaScript syntax
+        run: node --check src/orbit/web/app.js
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4

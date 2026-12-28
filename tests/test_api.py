@@ -16,6 +16,18 @@ def test_health_and_security_headers() -> None:
     assert response.headers["x-request-id"]
 
 
+def test_request_id_is_logged_with_request_metadata(caplog) -> None:
+    request_id = "orbit-req-log-42"
+    with caplog.at_level("INFO", logger="orbit.http"):
+        response = client.get("/api/v1/health", headers={"x-request-id": request_id})
+    assert response.headers["x-request-id"] == request_id
+    record = next(record for record in caplog.records if record.message == "http_request_complete")
+    assert record.request_id == request_id
+    assert record.http_method == "GET"
+    assert record.http_status_code == 200
+    assert record.duration_ms >= 0
+
+
 def test_readiness_reports_initialized_synthetic_catalog() -> None:
     response = client.get("/api/v1/health/ready")
     assert response.status_code == 200
@@ -113,6 +125,8 @@ def test_static_assets_are_served_without_external_resources() -> None:
     script = client.get("/assets/app.js")
     assert css.status_code == script.status_code == 200
     assert "https://fonts.googleapis.com" not in css.text
+    assert "/api/v1/analytics" in script.text
+    assert "/api/v1/objects/" in script.text
 
 
 def test_pagination_bounds_are_enforced() -> None:
