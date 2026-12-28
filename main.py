@@ -1,7 +1,7 @@
-"""Repository-root launcher; equivalent to python -m orbit."""
+"""Repository-root launcher; equivalent to running the installed ORBIT module."""
 
-from orbit.cli import main
+import runpy
 
 
 if __name__ == "__main__":
-    main()
+    runpy.run_module("orbit", run_name="__main__")
