@@ -62,4 +62,5 @@ def build_demo_events(now: datetime | None = None) -> tuple[ConjunctionEvent, ..
     return tuple(events)
 
 
-DEMO_EVENTS = build_demo_events()
+CATALOG_GENERATED_AT = datetime.now(UTC)
+DEMO_EVENTS = build_demo_events(CATALOG_GENERATED_AT)

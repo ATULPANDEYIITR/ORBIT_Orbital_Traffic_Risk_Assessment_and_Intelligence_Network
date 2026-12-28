@@ -2,36 +2,38 @@
 
 ## Purpose
 
-Deliver a local-first orbital conjunction risk exploration and intelligence prototype. Maintain a strict boundary between synthetic demonstration output and authoritative operational space-safety data.
+Deliver a local-first orbital conjunction exploration and intelligence prototype. Maintain a strict boundary between synthetic demonstration output and authoritative operational space-safety data.
 
-## Definition of done
+## Completed implementation milestones
 
-- [x] Clear product scope and operational-use warning.
-- [x] Validated orbital object and conjunction domain models.
-- [x] Deterministic, bounded and explainable scenario risk index.
-- [x] Read-only synthetic catalog with filtering and pagination.
-- [x] Responsive dashboard with search, risk filter, event details, KPI cards and CSV export.
-- [x] Versioned API, health endpoint, input validation and baseline response protections.
-- [x] Unit and API regression tests.
-- [x] Reproducible Python package metadata and local launcher.
-- [x] Docker image and hardened Compose defaults.
-- [x] CI workflow for lint, tests, bytecode compilation and container build.
-- [x] Setup, API, architecture, methodology, security and contribution documentation.
-- [ ] GitHub Actions results verified after push.
-- [ ] Fresh remote clone verified by README-only steps.
-- [ ] Hosted deployment and release tag, subject to platform access and credentials.
+- [x] Source-reviewed repository assessment and prioritized development roadmap.
+- [x] Corrected Ruff import-order failure in the root launcher.
+- [x] Enabled feature-branch CI execution.
+- [x] Added streamed request-body byte limits, request IDs, response security headers, and request completion logs.
+- [x] Added liveness and readiness API responses.
+- [x] Added conjunction filters for risk, identifier, object, and data quality.
+- [x] Added object detail and circular two-body orbital estimates.
+- [x] Added backend analytics and explicit catalog provenance.
+- [x] Integrated analytics and orbital metric estimates into the browser UI.
+- [x] Added tests for middleware, API extensions, analytics, and orbital estimates.
+- [x] Added coverage report generation and a container readiness smoke test to CI.
+- [x] Added API and orbital metric documentation.
 
-## Prioritized milestones
+## Remote validation still required
 
-1. **Foundation:** package structure, strict models, deterministic score, synthetic catalog and API.
-2. **Product interface:** mission-control dashboard, responsive layout, search/filter, event detail, CSV export and scenario lab.
-3. **Reliability:** tests, errors, bounds, request-size checks, security headers and package metadata.
-4. **Delivery:** Docker, Compose, CI and operating documentation.
-5. **Release validation:** remote CI, fresh clone and provider deployment where access exists.
+- [ ] Confirm the current draft pull request's Python 3.11/3.12/3.13 CI results.
+- [ ] Confirm the new streamed-body middleware tests pass on GitHub Actions.
+- [ ] Confirm test coverage artifact generation.
+- [ ] Confirm the container starts and answers the readiness endpoint.
+- [ ] Review any remote CI failure and commit the correction separately.
+- [ ] Fresh-clone verification from GitHub.
+- [ ] Hosted deployment, release tag, and backup/recovery only after platform access, identity controls, data governance, and operational requirements exist.
 
 ## Decisions and constraints
 
-- No external tracking API, paid service, database, login system or live data source is invented.
-- Demonstration data is explicitly marked synthetic and generated locally.
+- No external tracking API, paid service, database, login system, or live data source is invented.
+- Demonstration data is explicitly marked synthetic and generated locally at process startup.
 - Score is a heuristic index, not a probability of collision or an operational alert threshold.
-- No repository visibility, license, production resources or existing user data are changed.
+- Orbital metrics are circular two-body estimates based on altitude alone, not propagation or flight-safety products.
+- No repository visibility, license, existing main-branch work, or user data are changed.
+- Changes stay on a separate development branch and remain unmerged pending review.

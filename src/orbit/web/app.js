@@ -45,11 +45,13 @@ function renderNextEvent(event) {
   $('#next-event').innerHTML = `<div><strong>${esc(event.event_id)}</strong><p>${esc(event.primary_object_id)} ↔ ${esc(event.secondary_object_id)}</p><span class="next-time">${number(event.time_to_tca_hours)} HOURS TO TCA</span></div><div style="margin-left:auto;text-align:right"><span class="risk-pill ${riskClass(event.risk.level)}">${esc(event.risk.level)}</span><p>${utc(event.tca_utc)}</p></div>`;
 }
 
-function renderDistribution(events) {
+function renderDistribution(analytics) {
   const levels = ['CRITICAL','HIGH','MODERATE','LOW'];
+  const counts = analytics.risk_distribution || {};
+  const total = Number(analytics.events_total || 0);
   $('#risk-distribution').innerHTML = levels.map((level) => {
-    const count = events.filter((event) => event.risk.level === level).length;
-    const width = events.length ? count / events.length * 100 : 0;
+    const count = Number(counts[level] || 0);
+    const width = total ? count / total * 100 : 0;
     return `<div class="distribution-row"><span>${level}</span><div class="distribution-track"><span style="width:${width}%;background:${colors[level]}"></span></div><strong>${count}</strong></div>`;
   }).join('');
 }
@@ -101,24 +103,36 @@ async function calculateScenario(event) {
 async function openEventDetail(id) {
   try {
     const event = await api('/api/v1/conjunctions/' + encodeURIComponent(id));
+    const [primary, secondary] = await Promise.all([
+      api('/api/v1/objects/' + encodeURIComponent(event.primary_object_id)),
+      api('/api/v1/objects/' + encodeURIComponent(event.secondary_object_id))
+    ]);
     const details = [
       ['EVENT IDENTIFIER',event.event_id],['HEURISTIC RISK',number(event.risk.score)+' / 100 · '+event.risk.level],
-      ['PRIMARY OBJECT',event.primary_object_id],['SECONDARY OBJECT',event.secondary_object_id],
+      ['PRIMARY OBJECT',primary.object.name+' · '+primary.object.object_type],
+      ['PRIMARY ORBIT PERIOD (ESTIMATE)',number(primary.orbital_metrics.orbital_period_minutes,2)+' min'],
+      ['SECONDARY OBJECT',secondary.object.name+' · '+secondary.object.object_type],
+      ['SECONDARY ORBIT PERIOD (ESTIMATE)',number(secondary.orbital_metrics.orbital_period_minutes,2)+' min'],
       ['MISS DISTANCE',number(event.miss_distance_km,2)+' km'],['RELATIVE VELOCITY',number(event.relative_velocity_km_s,2)+' km/s'],
       ['COLLISION PROBABILITY (SYNTHETIC)',Number(event.probability_of_collision).toExponential(2)],
       ['TIME TO TCA',number(event.time_to_tca_hours)+' hours'],['TCA (UTC)',utc(event.tca_utc)],
       ['DATA QUALITY / SOURCE',event.data_quality+' / '+event.source]
     ];
-    $('#event-detail').innerHTML = '<div class="detail-grid">'+details.map(([label,value])=>'<div class="detail-cell"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join('')+'</div><div class="detail-explanation">'+event.risk.explanation.map((line)=>'<div>• '+esc(line)+'</div>').join('')+'<p>'+esc(event.risk.advisory)+'</p></div>';
+    $('#event-detail').innerHTML = '<div class="detail-grid">'+details.map(([label,value])=>'<div class="detail-cell"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join('')+'</div><div class="detail-explanation">'+event.risk.explanation.map((line)=>'<div>• '+esc(line)+'</div>').join('')+'<p>'+esc(event.risk.advisory)+'</p><p>Orbital periods above are circular two-body estimates, not propagated ephemerides.</p></div>';
     $('#event-dialog').showModal();
   } catch (error) { $('#table-summary').textContent = 'Unable to load event detail: '+error.message; }
 }
 
 async function initialize() {
   try {
-    const [health,summary,items] = await Promise.all([api('/api/v1/health'),api('/api/v1/summary'),api('/api/v1/conjunctions?page_size=100')]);
+    const [health,summary,items,analytics] = await Promise.all([
+      api('/api/v1/health'),
+      api('/api/v1/summary'),
+      api('/api/v1/conjunctions?page_size=100'),
+      api('/api/v1/analytics')
+    ]);
     state.events = items.items;
-    renderKpis(summary); renderEvents(state.events); renderDistribution(state.events);
+    renderKpis(summary); renderEvents(state.events); renderDistribution(analytics);
     renderNextEvent([...state.events].sort((a,b)=>new Date(a.tca_utc)-new Date(b.tca_utc))[0]);
     $('#system-status').textContent = 'Operational';
     $('#footer-version').textContent = 'v'+health.version;
