@@ -11,6 +11,15 @@ def test_health_and_security_headers() -> None:
     assert response.json()["status"] == "ok"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["x-request-id"]
+
+
+def test_readiness_reports_initialized_synthetic_catalog() -> None:
+    response = client.get("/api/v1/health/ready")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+    assert response.json()["objects_available"] > 0
+    assert response.json()["events_available"] > 0
 
 
 def test_dashboard_is_served() -> None:
@@ -60,6 +69,7 @@ def test_oversized_request_rejected() -> None:
         headers={"content-length": "16385", "content-type": "application/json"},
     )
     assert response.status_code == 413
+    assert response.headers["x-request-id"]
 
 
 def test_static_assets_are_served_without_external_resources() -> None:

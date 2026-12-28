@@ -1,7 +1,7 @@
 """Repository-root launcher; equivalent to python -m orbit."""
 
-import orbit.cli as cli
+from orbit.cli import main
 
 
 if __name__ == "__main__":
-    cli.main()
+    main()

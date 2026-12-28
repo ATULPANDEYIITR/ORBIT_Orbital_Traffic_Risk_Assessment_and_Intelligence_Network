@@ -6,11 +6,12 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from orbit import __version__
-from orbit.catalog import OBJECTS
+from orbit.catalog import DEMO_EVENTS, OBJECTS
+from orbit.middleware import RequestContextMiddleware, RequestSizeLimitMiddleware
 from orbit.models import RiskAssessment, RiskAssessmentInput, RiskLevel, SummaryResponse
 from orbit.scoring import calculate_risk
 from orbit.service import get_event, list_events, summary
@@ -30,28 +31,6 @@ app = FastAPI(
 )
 
 
-@app.middleware("http")
-async def security_headers(request, call_next):
-    content_length = request.headers.get("content-length")
-    if content_length:
-        try:
-            if int(content_length) > MAX_BODY_BYTES:
-                return JSONResponse(status_code=413, content={"detail": "Request body too large."})
-        except ValueError:
-            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
-        "base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
-    )
-    return response
-
-
 @app.get("/", include_in_schema=False)
 async def dashboard():
     return FileResponse(WEB_DIR / "index.html")
@@ -62,7 +41,21 @@ app.mount("/assets", StaticFiles(directory=WEB_DIR), name="assets")
 
 @app.get("/api/v1/health", tags=["system"])
 async def health() -> dict:
+    """Liveness probe: the API process can answer requests."""
     return {"status": "ok", "service": "ORBIT", "version": __version__, "data_mode": "synthetic"}
+
+
+@app.get("/api/v1/health/ready", tags=["system"])
+async def readiness() -> dict:
+    """Readiness probe: the in-memory demonstration catalog is initialized."""
+    if not OBJECTS or not DEMO_EVENTS:
+        raise HTTPException(status_code=503, detail="Catalog is not ready.")
+    return {
+        "status": "ready",
+        "objects_available": len(OBJECTS),
+        "events_available": len(DEMO_EVENTS),
+        "data_mode": "synthetic",
+    }
 
 
 @app.get("/api/v1/summary", response_model=SummaryResponse, tags=["catalog"])
@@ -116,10 +109,17 @@ async def public_config() -> dict:
     }
 
 
+app.add_middleware(RequestSizeLimitMiddleware, max_body_bytes=MAX_BODY_BYTES)
+app.add_middleware(RequestContextMiddleware)
+
 if os.getenv("ORBIT_ALLOWED_HOSTS"):
     from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
     app.add_middleware(
         TrustedHostMiddleware,
-        allowed_hosts=[host.strip() for host in os.environ["ORBIT_ALLOWED_HOSTS"].split(",") if host.strip()],
+        allowed_hosts=[
+            host.strip()
+            for host in os.environ["ORBIT_ALLOWED_HOSTS"].split(",")
+            if host.strip()
+        ],
     )
