@@ -11,6 +11,8 @@ def test_health_and_security_headers() -> None:
     assert response.json()["status"] == "ok"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert "default-src 'self'" in response.headers["content-security-policy"]
     assert response.headers["x-request-id"]
 
 

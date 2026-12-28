@@ -12,6 +12,20 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 logger = logging.getLogger("orbit.http")
 _REQUEST_ID_PATTERN = re.compile(rb"[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_SECURITY_HEADERS = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"strict-origin-when-cross-origin"),
+    (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+    (
+        b"content-security-policy",
+        (
+            b"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            b"img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
+            b"base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        ),
+    ),
+)
 
 
 class _RequestBodyTooLarge(Exception):
@@ -46,12 +60,14 @@ class RequestContextMiddleware:
             nonlocal status_code
             if message["type"] == "http.response.start":
                 status_code = int(message["status"])
+                managed_headers = {b"x-request-id", *(name for name, _ in _SECURITY_HEADERS)}
                 headers = [
                     (name, value)
                     for name, value in message.get("headers", [])
-                    if name.lower() != b"x-request-id"
+                    if name.lower() not in managed_headers
                 ]
                 headers.append((b"x-request-id", request_id.encode("ascii")))
+                headers.extend(_SECURITY_HEADERS)
                 message = {**message, "headers": headers}
             await send(message)
 
