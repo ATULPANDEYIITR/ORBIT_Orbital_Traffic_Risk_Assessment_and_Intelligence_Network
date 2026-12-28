@@ -44,6 +44,40 @@ def test_event_filters_and_pagination() -> None:
     assert all(item["risk"]["level"] == "HIGH" for item in response.json()["items"])
 
 
+def test_conjunction_filter_by_object_id_and_data_quality() -> None:
+    response = client.get(
+        "/api/v1/conjunctions",
+        params={"object_id": "OR-1001", "data_quality": "HIGH"},
+    )
+    assert response.status_code == 200
+    assert response.json()["count"] == 1
+    event = response.json()["items"][0]
+    assert "OR-1001" in {event["primary_object_id"], event["secondary_object_id"]}
+    assert event["data_quality"] == "HIGH"
+
+
+def test_object_detail_contains_qualified_metrics() -> None:
+    response = client.get("/api/v1/objects/or-1001")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["metric_scope"] == "ESTIMATE_ONLY"
+    assert payload["orbital_metrics"]["method"] == "circular-two-body-estimate"
+    assert payload["orbital_metrics"]["orbital_period_minutes"] > 0
+
+
+def test_unknown_object_returns_404() -> None:
+    assert client.get("/api/v1/objects/OR-0000").status_code == 404
+
+
+def test_analytics_and_provenance_are_explicitly_synthetic() -> None:
+    analytics = client.get("/api/v1/analytics")
+    provenance = client.get("/api/v1/provenance")
+    assert analytics.status_code == provenance.status_code == 200
+    assert sum(analytics.json()["risk_distribution"].values()) == analytics.json()["events_total"]
+    assert provenance.json()["data_mode"] == "SYNTHETIC DEMONSTRATION DATA"
+    assert provenance.json()["external_data_connections"] == []
+
+
 def test_unknown_event_returns_404() -> None:
     assert client.get("/api/v1/conjunctions/NOT-REAL").status_code == 404
 

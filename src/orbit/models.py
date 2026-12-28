@@ -44,6 +44,17 @@ class OrbitalObject(StrictModel):
     status: str = Field(default="TRACKED", max_length=24)
 
 
+class OrbitalMetrics(StrictModel):
+    method: str
+    altitude_km: float = Field(gt=0, le=100_000)
+    semi_major_axis_km: float = Field(gt=0)
+    orbital_period_minutes: float = Field(gt=0)
+    mean_motion_revolutions_per_day: float = Field(gt=0)
+    circular_speed_km_s: float = Field(gt=0)
+    assumptions: list[str]
+    advisory: str
+
+
 class RiskAssessmentInput(StrictModel):
     """Inputs for the ORBIT heuristic; Pc is a probability in [0, 1]."""
 
